@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Currency Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f4f6f9;--surface:#ffffff;--surface2:#f0f2f5;--text:#1a1a2e;--text2:#555770;--text3:#8e90a6;--border:#e1e4eb;--primary:#2563eb;--primary-hover:#1d4ed8;--accent:#f59e0b;--success:#10b981;--danger:#ef4444;--radius:10px;--radius-sm:6px;--shadow:0 1px 3px rgba(0,0,0,0.06),0 1px 2px rgba(0,0,0,0.04);--shadow-md:0 4px 12px rgba(0,0,0,0.07);--font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--header-h:56px;--card-pad:20px}
+[data-theme="dark"]{--bg:#0f1117;--surface:#1a1b26;--surface2:#252736;--text:#e1e4eb;--text2:#a0a3b5;--text3:#6b6e82;--border:#2e3040;--primary:#3b82f6;--primary-hover:#60a5fa;--shadow:0 1px 3px rgba(0,0,0,0.3),0 1px 2px rgba(0,0,0,0.2);--shadow-md:0 4px 12px rgba(0,0,0,0.4)}
+html{font-size:15px}body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.5;min-height:100vh;transition:background .25s,color .25s;-webkit-font-smoothing:antialiased}
+a{color:var(--primary);text-decoration:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.header{position:sticky;top:0;z-index:100;background:var(--surface);border-bottom:1px solid var(--border);box-shadow:var(--shadow);height:var(--header-h);display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+.header h1{font-size:1.15rem;font-weight:700;display:flex;align-items:center;gap:8px}
+.header h1 i{color:var(--primary)}.header-controls{display:flex;align-items:center;gap:10px}
+.header-controls select{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:5px 10px;border-radius:var(--radius-sm);font-size:.82rem;font-family:var(--font);cursor:pointer;outline:none}
+.header-controls select:focus{border-color:var(--primary)}
+.theme-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text);width:32px;height:32px;border-radius:var(--radius-sm);display:grid;place-items:center;cursor:pointer;font-size:1rem;transition:background .2s}
+.theme-btn:hover{background:var(--border)}
+.container{max-width:1100px;margin:0 auto;padding:20px 16px;display:flex;flex-direction:column;gap:20px}
+.card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:var(--card-pad);border:1px solid var(--border);transition:background .25s,border-color .25s}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.card-header h2{font-size:1.05rem;font-weight:600;display:flex;align-items:center;gap:8px}
+.card-header h2 i{color:var(--primary);font-size:1.1rem}
+.input-group{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.input-group input{flex:1;min-width:200px;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface2);color:var(--text);font-size:.92rem;font-family:var(--font);outline:none;transition:border-color .2s}
+.input-group input:focus{border-color:var(--primary)}
+.input-group input::placeholder{color:var(--text3)}
+.input-group select{padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface2);color:var(--text);font-size:.85rem;font-family:var(--font);cursor:pointer;outline:none;min-width:80px}
+.input-group select:focus{border-color:var(--primary)}
+.input-group .btn{padding:9px 18px;border:none;border-radius:var(--radius-sm);background:var(--primary);color:#fff;font-size:.85rem;font-family:var(--font);font-weight:500;cursor:pointer;transition:background .2s;white-space:nowrap}
+.input-group .btn:hover{background:var(--primary-hover)}
+.time-group{display:flex;gap:4px;flex-wrap:wrap}
+.time-btn{padding:6px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);background:transparent;color:var(--text2);font-size:.8rem;font-family:var(--font);cursor:pointer;transition:all .2s}
+.time-btn:hover{border-color:var(--primary);color:var(--primary)}
+.time-btn.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.conv-table-wrap{overflow-x:auto;border-radius:var(--radius-sm);border:1px solid var(--border)}
+.conv-table{width:100%;border-collapse:collapse;font-size:.85rem;min-width:480px}
+.conv-table th{text-align:left;padding:9px 12px;background:var(--surface2);color:var(--text2);font-weight:500;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--border)}
+.conv-table td{padding:8px 12px;border-bottom:1px solid var(--border);transition:background .15s}
+.conv-table tr:last-child td{border-bottom:none}
+.conv-table tr:hover td{background:var(--surface2)}
+.conv-table .amt{font-weight:600;font-variant-numeric:tabular-nums}
+.conv-table .code{color:var(--text2);font-size:.8rem}
+.conv-table tr.source td{background:rgba(37,99,235,0.06)}
+.conv-table tr.source .amt{color:var(--primary)}
+.conv-table .rank{color:var(--text3);font-size:.75rem;width:28px;text-align:center}
+.conv-table .flag{font-size:1.1rem;margin-right:6px}
+.status-msg{padding:10px 14px;border-radius:var(--radius-sm);font-size:.85rem;margin-top:10px}
+.status-msg.error{background:rgba(239,68,68,0.08);color:var(--danger);border:1px solid rgba(239,68,68,0.2)}
+.status-msg.loading{background:rgba(37,99,235,0.06);color:var(--primary);border:1px solid rgba(37,99,235,0.15)}
+.status-msg i.lucide{display:inline-block;vertical-align:middle;margin-right:4px;width:14px;height:14px}
+.chart-wrap{position:relative;min-height:280px}
+.chart-wrap canvas{width:100%!important;max-height:360px}
+.ppp-inputs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.ppp-inputs label{font-size:.82rem;color:var(--text2)}
+.ppp-inputs input[type="number"]{width:90px;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface2);color:var(--text);font-size:.85rem;font-family:var(--font);outline:none}
+.ppp-inputs input[type="number"]:focus{border-color:var(--primary)}
+.ppp-inputs select{padding:7px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface2);color:var(--text);font-size:.82rem;font-family:var(--font);cursor:pointer;outline:none}
+.ppp-note{font-size:.78rem;color:var(--text3);margin-top:8px}
+.info-note{display:flex;align-items:flex-start;gap:6px;font-size:.82rem;color:var(--accent);margin-top:8px}
+.info-note i{flex-shrink:0;margin-top:2px}
+@media(max-width:640px){.header{padding:0 12px}.header h1{font-size:.95rem}.container{padding:12px 8px;gap:14px}.card{padding:14px;border-radius:8px}.card-header h2{font-size:.95rem}.conv-table{font-size:.8rem;min-width:400px}.conv-table td,.conv-table th{padding:6px 8px}.time-btn{padding:5px 10px;font-size:.75rem}.ppp-inputs input[type="number"]{width:80px}}
+</style>
+</head>
+<body>
+<header class="header">
+  <h1><i data-lucide="currency"></i> <span data-i18n="app.title">Currency Hub</span></h1>
+  <div class="header-controls">
+    <select id="lang-select">
+      <option value="en">English</option>
+      <option value="zh">中文</option>
+      <option value="es">Español</option>
+      <option value="fr">Français</option>
+      <option value="de">Deutsch</option>
+    </select>
+    <button class="theme-btn" id="theme-btn" title="Toggle theme"><i data-lucide="moon"></i></button>
+  </div>
+</header>
+
+<div class="container">
+<section class="card" id="section-converter">
+  <div class="card-header">
+    <h2><i data-lucide="repeat-2"></i> <span data-i18n="conv.title">Currency Converter</span></h2>
+  </div>
+  <div class="input-group">
+    <input type="text" id="conv-input" data-i18n-placeholder="conv.placeholder" placeholder="e.g. 100 CNY, 50 USD, 200人民币">
+    <button class="btn" id="conv-btn"><span data-i18n="conv.convert">Convert</span></button>
+  </div>
+  <div id="conv-status"></div>
+  <div class="conv-table-wrap" id="conv-results-wrap" style="display:none">
+    <table class="conv-table">
+      <thead><tr><th class="rank">#</th><th><span data-i18n="conv.currency">Currency</span></th><th><span data-i18n="conv.code">Code</span></th><th style="text-align:right"><span data-i18n="conv.amount">Amount</span></th></tr></thead>
+      <tbody id="conv-tbody"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card" id="section-trends">
+  <div class="card-header">
+    <h2><i data-lucide="trending-up"></i> <span data-i18n="trend.title">Exchange Rate Trends</span></h2>
+  </div>
+  <div class="input-group">
+    <select id="trend-from">
+      <option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option>
+      <option value="JPY">JPY</option><option value="CAD">CAD</option><option value="CNY" selected>CNY</option>
+      <option value="HKD">HKD</option><option value="AUD">AUD</option><option value="SGD">SGD</option>
+      <option value="CHF">CHF</option><option value="KRW">KRW</option><option value="NZD">NZD</option>
+      <option value="INR">INR</option><option value="THB">THB</option><option value="RUB">RUB</option>
+      <option value="BRL">BRL</option><option value="ZAR">ZAR</option><option value="MXN">MXN</option>
+      <option value="TRY">TRY</option>
+    </select>
+    <span style="color:var(--text3);font-size:1rem">→</span>
+    <select id="trend-to">
+      <option value="USD" selected>USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option>
+      <option value="JPY">JPY</option><option value="CAD">CAD</option><option value="CNY">CNY</option>
+      <option value="HKD">HKD</option><option value="AUD">AUD</option><option value="SGD">SGD</option>
+      <option value="CHF">CHF</option><option value="KRW">KRW</option><option value="NZD">NZD</option>
+      <option value="INR">INR</option><option value="THB">THB</option><option value="RUB">RUB</option>
+      <option value="BRL">BRL</option><option value="ZAR">ZAR</option><option value="MXN">MXN</option>
+      <option value="TRY">TRY</option>
+    </select>
+    <div class="time-group" id="trend-periods">
+      <button class="time-btn" data-days="7"><span data-i18n="time.1w">1W</span></button>
+      <button class="time-btn active" data-days="30"><span data-i18n="time.1m">1M</span></button>
+      <button class="time-btn" data-days="90"><span data-i18n="time.3m">3M</span></button>
+      <button class="time-btn" data-days="180"><span data-i18n="time.6m">6M</span></button>
+      <button class="time-btn" data-days="365"><span data-i18n="time.1y">1Y</span></button>
+    </div>
+  </div>
+  <div class="chart-wrap"><canvas id="trend-chart"></canvas></div>
+  <div id="trend-status" style="margin-top:8px"></div>
+</section>
+
+<section class="card" id="section-ppp">
+  <div class="card-header">
+    <h2><i data-lucide="shopping-cart"></i> <span data-i18n="ppp.title">Purchasing Power (Big Mac Index)</span></h2>
+  </div>
+  <div class="ppp-inputs">
+    <label><span data-i18n="ppp.base">Base currency</span>:</label>
+    <select id="ppp-currency">
+      <option value="USD" selected>USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option>
+      <option value="JPY">JPY</option><option value="CAD">CAD</option><option value="CNY">CNY</option>
+      <option value="HKD">HKD</option><option value="AUD">AUD</option><option value="SGD">SGD</option>
+      <option value="CHF">CHF</option><option value="KRW">KRW</option><option value="NZD">NZD</option>
+      <option value="INR">INR</option><option value="THB">THB</option><option value="RUB">RUB</option>
+      <option value="BRL">BRL</option><option value="ZAR">ZAR</option><option value="MXN">MXN</option>
+      <option value="TRY">TRY</option>
+    </select>
+    <label><span data-i18n="ppp.amount">Amount</span>:</label>
+    <input type="number" id="ppp-amount" value="100" min="1">
+    <button class="btn" id="ppp-btn"><span data-i18n="ppp.compare">Compare</span></button>
+  </div>
+  <div class="chart-wrap"><canvas id="ppp-chart"></canvas></div>
+  <p class="ppp-note" data-i18n="ppp.note">* Big Mac prices are approximate reference values. Source: Economist Big Mac Index.</p>
+</section>
+
+<section class="card" id="section-payment">
+  <div class="card-header">
+    <h2><i data-lucide="pie-chart"></i> <span data-i18n="pay.title">Global Currency Payment Share</span></h2>
+  </div>
+  <div class="chart-wrap"><canvas id="pay-chart"></canvas></div>
+  <p class="ppp-note" data-i18n="pay.note">* Approximate share based on SWIFT monthly statistics. Values may not sum to 100%.</p>
+</section>
+</div>
+
+<script>
+// ===== TRANSLATIONS =====
+const L = {
+  en:{
+    'app.title':'Currency Hub',
+    'conv.title':'Currency Converter','conv.placeholder':'e.g. 100 CNY, 50 USD, 200人民币','conv.convert':'Convert','conv.currency':'Currency','conv.code':'Code','conv.amount':'Amount',
+    'trend.title':'Exchange Rate Trends',
+    'time.1w':'1W','time.1m':'1M','time.3m':'3M','time.6m':'6M','time.1y':'1Y',
+    'ppp.title':'Purchasing Power (Big Mac Index)','ppp.base':'Base currency','ppp.amount':'Amount','ppp.compare':'Compare','ppp.note':'* Big Mac prices are approximate reference values. Source: Economist Big Mac Index.',
+    'pay.title':'Global Currency Payment Share','pay.note':'* Approximate share based on SWIFT monthly statistics. Values may not sum to 100%.',
+    'status.loading':'Loading exchange rates...','status.error':'Unable to fetch live rates.','status.parse_error':'Could not recognize currency. Try e.g. "100 CNY" or "100人民币".',
+    'status.fallback':'Using reference rates (offline mode). Live rates will load automatically when API is reachable.',
+    'status.fallback_trend':'Trend shown with simulated data (offline mode). Connect to internet for live rates.',
+    'theme.light':'Light','theme.dark':'Dark',
+    'currency.USD':'US Dollar','currency.EUR':'Euro','currency.GBP':'British Pound','currency.JPY':'Japanese Yen','currency.CAD':'Canadian Dollar','currency.CNY':'Chinese Yuan','currency.HKD':'Hong Kong Dollar','currency.AUD':'Australian Dollar','currency.SGD':'Singapore Dollar','currency.CHF':'Swiss Franc','currency.KRW':'South Korean Won','currency.NZD':'New Zealand Dollar','currency.INR':'Indian Rupee','currency.THB':'Thai Baht','currency.RUB':'Russian Ruble','currency.BRL':'Brazilian Real','currency.ZAR':'South African Rand','currency.MXN':'Mexican Peso','currency.TRY':'Turkish Lira',
+    'ppp.axis_label':'Big Macs per {amount} {currency}','pay.axis_label':'Share (%)',
+  },
+  zh:{
+    'app.title':'货币中心',
+    'conv.title':'货币换算','conv.placeholder':'例如 100人民币, 50 USD, 200日元','conv.convert':'换算','conv.currency':'货币','conv.code':'代码','conv.amount':'金额',
+    'trend.title':'汇率走势',
+    'time.1w':'1周','time.1m':'1月','time.3m':'3月','time.6m':'6月','time.1y':'1年',
+    'ppp.title':'购买力对比 (巨无霸指数)','ppp.base':'基准货币','ppp.amount':'金额','ppp.compare':'对比','ppp.note':'* 巨无霸价格为近似参考值。来源：经济学人巨无霸指数。',
+    'pay.title':'全球货币支付占比','pay.note':'* 基于SWIFT月度统计数据，为近似值。各项之和可能不等于100%。',
+    'status.loading':'正在加载汇率...','status.error':'无法获取实时汇率。','status.parse_error':'无法识别货币单位，请尝试输入 "100人民币" 或 "100 CNY"。',
+    'status.fallback':'正在使用参考汇率（离线模式），API可用时将自动加载实时数据。',
+    'status.fallback_trend':'走势图为模拟数据（离线模式），联网后即可显示实时汇率。',
+    'theme.light':'浅色','theme.dark':'深色',
+    'currency.USD':'美元','currency.EUR':'欧元','currency.GBP':'英镑','currency.JPY':'日元','currency.CAD':'加元','currency.CNY':'人民币','currency.HKD':'港元','currency.AUD':'澳元','currency.SGD':'新加坡元','currency.CHF':'瑞士法郎','currency.KRW':'韩元','currency.NZD':'新西兰元','currency.INR':'印度卢比','currency.THB':'泰铢','currency.RUB':'俄罗斯卢布','currency.BRL':'巴西雷亚尔','currency.ZAR':'南非兰特','currency.MXN':'墨西哥比索','currency.TRY':'土耳其里拉',
+    'ppp.axis_label':'每 {amount} {currency} 可购买的巨无霸数量','pay.axis_label':'占比(%)',
+  },
+  es:{
+    'app.title':'Currency Hub',
+    'conv.title':'Conversor de divisas','conv.placeholder':'p.ej. 100 CNY, 50 USD, 200人民币','conv.convert':'Convertir','conv.currency':'Moneda','conv.code':'Código','conv.amount':'Cantidad',
+    'trend.title':'Tendencias del tipo de cambio',
+    'time.1w':'1S','time.1m':'1M','time.3m':'3M','time.6m':'6M','time.1y':'1A',
+    'ppp.title':'Poder adquisitivo (Índice Big Mac)','ppp.base':'Moneda base','ppp.amount':'Cantidad','ppp.compare':'Comparar','ppp.note':'* Precios del Big Mac son valores de referencia aproximados. Fuente: Economist Big Mac Index.',
+    'pay.title':'Participación global de pagos','pay.note':'* Participación aproximada basada en estadísticas mensuales de SWIFT. Los valores pueden no sumar 100%.',
+    'status.loading':'Cargando tipos de cambio...','status.error':'No se pudieron obtener tasas en vivo.','status.parse_error':'No se pudo reconocer la moneda. Intente "100 CNY" o "100人民币".',
+    'status.fallback':'Usando tasas de referencia (modo offline). Las tasas en vivo se cargarán automáticamente cuando la API esté disponible.',
+    'status.fallback_trend':'Tendencia con datos simulados (modo offline). Conéctese para tasas en vivo.',
+    'theme.light':'Claro','theme.dark':'Oscuro',
+    'currency.USD':'Dólar estadounidense','currency.EUR':'Euro','currency.GBP':'Libra esterlina','currency.JPY':'Yen japonés','currency.CAD':'Dólar canadiense','currency.CNY':'Yuan chino','currency.HKD':'Dólar de Hong Kong','currency.AUD':'Dólar australiano','currency.SGD':'Dólar de Singapur','currency.CHF':'Franco suizo','currency.KRW':'Won surcoreano','currency.NZD':'Dólar neozelandés','currency.INR':'Rupia india','currency.THB':'Baht tailandés','currency.RUB':'Rublo ruso','currency.BRL':'Real brasileño','currency.ZAR':'Rand sudafricano','currency.MXN':'Peso mexicano','currency.TRY':'Lira turca',
+    'ppp.axis_label':'Big Macs por {amount} {currency}','pay.axis_label':'Participación (%)',
+  },
+  fr:{
+    'app.title':'Currency Hub',
+    'conv.title':'Convertisseur de devises','conv.placeholder':'ex. 100 CNY, 50 USD, 200人民币','conv.convert':'Convertir','conv.currency':'Devise','conv.code':'Code','conv.amount':'Montant',
+    'trend.title':'Tendances des taux de change',
+    'time.1w':'1S','time.1m':'1M','time.3m':'3M','time.6m':'6M','time.1y':'1A',
+    'ppp.title':"Pouvoir d'achat (Indice Big Mac)",'ppp.base':'Devise de base','ppp.amount':'Montant','ppp.compare':'Comparer','ppp.note':'* Prix du Big Mac sont des valeurs de référence approximatives. Source: Economist Big Mac Index.',
+    'pay.title':'Part des paiements mondiaux','pay.note':"* Part approximative basée sur les statistiques mensuelles SWIFT. Les valeurs peuvent ne pas totaliser 100%.",
+    'status.loading':"Chargement des taux...",'status.error':"Impossible d'obtenir les taux en direct.",'status.parse_error':'Devise non reconnue. Essayez "100 CNY" ou "100人民币".',
+    'status.fallback':'Taux de référence utilisés (hors ligne). Les taux en direct se chargeront automatiquement quand l\'API sera accessible.',
+    'status.fallback_trend':'Tendance avec données simulées (hors ligne). Connectez-vous pour les taux en direct.',
+    'theme.light':'Clair','theme.dark':'Sombre',
+    'currency.USD':'Dollar américain','currency.EUR':'Euro','currency.GBP':'Livre sterling','currency.JPY':'Yen japonais','currency.CAD':'Dollar canadien','currency.CNY':'Yuan chinois','currency.HKD':'Dollar de Hong Kong','currency.AUD':'Dollar australien','currency.SGD':'Dollar de Singapour','currency.CHF':'Franc suisse','currency.KRW':'Won sud-coréen','currency.NZD':'Dollar néo-zélandais','currency.INR':'Roupie indienne','currency.THB':'Baht thaïlandais','currency.RUB':'Rouble russe','currency.BRL':'Real brésilien','currency.ZAR':'Rand sud-africain','currency.MXN':'Peso mexicain','currency.TRY':'Lire turque',
+    'ppp.axis_label':'Big Macs pour {amount} {currency}','pay.axis_label':'Part (%)',
+  },
+  de:{
+    'app.title':'Currency Hub',
+    'conv.title':'Währungsrechner','conv.placeholder':'z.B. 100 CNY, 50 USD, 200人民币','conv.convert':'Umrechnen','conv.currency':'Währung','conv.code':'Code','conv.amount':'Betrag',
+    'trend.title':'Wechselkurstrends',
+    'time.1w':'1W','time.1m':'1M','time.3m':'3M','time.6m':'6M','time.1y':'1J',
+    'ppp.title':'Kaufkraft (Big Mac Index)','ppp.base':'Basiswährung','ppp.amount':'Betrag','ppp.compare':'Vergleichen','ppp.note':'* Big Mac-Preise sind Näherungswerte. Quelle: Economist Big Mac Index.',
+    'pay.title':'Globaler Zahlungsanteil','pay.note':'* Näherungswerte basierend auf SWIFT-Monatsstatistiken. Summe kann von 100% abweichen.',
+    'status.loading':'Lade Wechselkurse...','status.error':'Live-Kurse nicht verfügbar.','status.parse_error':'Währung nicht erkannt. Versuchen Sie "100 CNY" oder "100人民币".',
+    'status.fallback':'Referenzkurse verwendet (Offline-Modus). Live-Kurse werden automatisch geladen, sobald die API erreichbar ist.',
+    'status.fallback_trend':'Trend mit simulierten Daten (Offline-Modus). Online für Live-Kurse.',
+    'theme.light':'Hell','theme.dark':'Dunkel',
+    'currency.USD':'US-Dollar','currency.EUR':'Euro','currency.GBP':'Britisches Pfund','currency.JPY':'Japanischer Yen','currency.CAD':'Kanadischer Dollar','currency.CNY':'Chinesischer Yuan','currency.HKD':'Hongkong-Dollar','currency.AUD':'Australischer Dollar','currency.SGD':'Singapur-Dollar','currency.CHF':'Schweizer Franken','currency.KRW':'Südkoreanischer Won','currency.NZD':'Neuseeland-Dollar','currency.INR':'Indische Rupie','currency.THB':'Thailändischer Baht','currency.RUB':'Russischer Rubel','currency.BRL':'Brasilianischer Real','currency.ZAR':'Südafrikanischer Rand','currency.MXN':'Mexikanischer Peso','currency.TRY':'Türkische Lira',
+    'ppp.axis_label':'Big Macs pro {amount} {currency}','pay.axis_label':'Anteil (%)',
+  }
+};
+
+// ===== CURRENCIES =====
+const CURRENCY_CODES = ['USD','EUR','GBP','JPY','CAD','CNY','HKD','AUD','SGD','CHF','KRW','NZD','INR','THB','RUB','BRL','ZAR','MXN','TRY'];
+const CURRENCY_META = {
+  USD:{sym:'$',flag:'🇺🇸'},EUR:{sym:'€',flag:'🇪🇺'},GBP:{sym:'£',flag:'🇬🇧'},
+  JPY:{sym:'¥',flag:'🇯🇵'},CAD:{sym:'C$',flag:'🇨🇦'},CNY:{sym:'¥',flag:'🇨🇳'},
+  HKD:{sym:'HK$',flag:'🇭🇰'},AUD:{sym:'A$',flag:'🇦🇺'},SGD:{sym:'S$',flag:'🇸🇬'},
+  CHF:{sym:'Fr',flag:'🇨🇭'},KRW:{sym:'₩',flag:'🇰🇷'},NZD:{sym:'NZ$',flag:'🇳🇿'},
+  INR:{sym:'₹',flag:'🇮🇳'},THB:{sym:'฿',flag:'🇹🇭'},RUB:{sym:'₽',flag:'🇷🇺'},
+  BRL:{sym:'R$',flag:'🇧🇷'},ZAR:{sym:'R',flag:'🇿🇦'},MXN:{sym:'MX$',flag:'🇲🇽'},
+  TRY:{sym:'₺',flag:'🇹🇷'}
+};
+const CURRENCY_NAMES = {
+  zh:{USD:'美元',EUR:'欧元',GBP:'英镑',JPY:'日元',CAD:'加元',CNY:'人民币',HKD:'港元',AUD:'澳元',SGD:'新加坡元',CHF:'瑞士法郎',KRW:'韩元',NZD:'新西兰元',INR:'印度卢比',THB:'泰铢',RUB:'俄罗斯卢布',BRL:'巴西雷亚尔',ZAR:'南非兰特',MXN:'墨西哥比索',TRY:'土耳其里拉'},
+  ja:{USD:'米ドル',EUR:'ユーロ',GBP:'英ポンド',JPY:'円',CAD:'カナダドル',CNY:'人民元',HKD:'香港ドル',AUD:'豪ドル',SGD:'シンガポールドル',CHF:'スイスフラン',KRW:'韓国ウォン',NZD:'NZドル',INR:'インドルピー',THB:'タイバーツ',RUB:'ロシアルーブル',BRL:'ブラジルレアル',ZAR:'南アフリカランド',MXN:'メキシコペソ',TRY:'トルコリラ'}
+};
+const CURRENCY_ALIASES = {};
+CURRENCY_CODES.forEach(c=>{CURRENCY_ALIASES[c]=c});
+CURRENCY_CODES.forEach(c=>CURRENCY_ALIASES[L.en['currency.'+c].toLowerCase()]=c);
+Object.entries(CURRENCY_NAMES.zh).forEach(([k,v])=>{CURRENCY_ALIASES[v]=k;CURRENCY_ALIASES[v.replace(/元$/,'')]=k});
+Object.entries(CURRENCY_NAMES.ja).forEach(([k,v])=>CURRENCY_ALIASES[v]=k);
+CURRENCY_ALIASES['美金']='USD';CURRENCY_ALIASES['人民币']='CNY';CURRENCY_ALIASES['日币']='JPY';
+CURRENCY_ALIASES['港币']='HKD';CURRENCY_ALIASES['澳币']='AUD';CURRENCY_ALIASES['纽币']='NZD';
+CURRENCY_ALIASES['新加坡币']='SGD';CURRENCY_ALIASES['泰铢']='THB';CURRENCY_ALIASES['卢布']='RUB';
+CURRENCY_ALIASES['雷亚尔']='BRL';CURRENCY_ALIASES['兰特']='ZAR';CURRENCY_ALIASES['比索']='MXN';
+CURRENCY_ALIASES['里拉']='TRY';CURRENCY_ALIASES['加币']='CAD';CURRENCY_ALIASES['瑞士法郎']='CHF';
+CURRENCY_ALIASES['卢比']='INR';
+CURRENCY_ALIASES['$']='USD';CURRENCY_ALIASES['€']='EUR';CURRENCY_ALIASES['£']='GBP';
+CURRENCY_ALIASES['¥']='CNY';CURRENCY_ALIASES['₩']='KRW';CURRENCY_ALIASES['₽']='RUB';
+CURRENCY_ALIASES['฿']='THB';CURRENCY_ALIASES['₺']='TRY';CURRENCY_ALIASES['₹']='INR';
+
+// ===== EMBEDDED REFERENCE RATES =====
+// Used when API is unreachable (e.g. file:// CORS restrictions or offline)
+const REF_RATES_USD = {
+  USD:1,EUR:0.92,GBP:0.78,JPY:150,CAD:1.36,CNY:7.25,HKD:7.82,AUD:1.53,SGD:1.34,
+  CHF:0.89,KRW:1330,NZD:1.66,INR:83.5,THB:35.5,RUB:90,BRL:5.20,ZAR:18.5,MXN:18.0,TRY:33.0
+};
+function getRefRates(from){
+  const base=REF_RATES_USD[from]||1;
+  const r={};CURRENCY_CODES.forEach(c=>{r[c]=(REF_RATES_USD[c]||1)/base});
+  return r;
+}
+function genRefTrend(from,to,start,end){
+  const rate=getRefRates(from)[to];if(!rate)return null;
+  const r={},s=new Date(start),e=new Date(end),d=Math.round((e-s)/864e5);
+  for(let i=0;i<=d;i++){
+    const dt=new Date(s);dt.setDate(dt.getDate()+i);
+    const k=dt.toISOString().slice(0,10);
+    const v=1+0.04*Math.sin(i*0.15)+0.02*Math.sin(i*0.05)+(Math.random()-0.5)*0.006;
+    r[k]={[to]:rate*v};
+  }
+  return {rates:r,base:from,amount:1,start_date:start,end_date:end,offline:true};
+}
+
+// ===== REFERENCE DATA =====
+const BIG_MAC_DATA = {
+  USD:{localPrice:5.69,country:'United States'},EUR:{localPrice:5.65,country:'Eurozone'},
+  GBP:{localPrice:5.34,country:'United Kingdom'},JPY:{localPrice:480,country:'Japan'},
+  CAD:{localPrice:7.20,country:'Canada'},CNY:{localPrice:25.0,country:'China'},
+  HKD:{localPrice:24.5,country:'Hong Kong'},AUD:{localPrice:7.10,country:'Australia'},
+  SGD:{localPrice:7.40,country:'Singapore'},CHF:{localPrice:7.50,country:'Switzerland'},
+  KRW:{localPrice:6200,country:'South Korea'},NZD:{localPrice:8.20,country:'New Zealand'},
+  INR:{localPrice:255,country:'India'},THB:{localPrice:135,country:'Thailand'},
+  RUB:{localPrice:135,country:'Russia'},BRL:{localPrice:24.50,country:'Brazil'},
+  ZAR:{localPrice:54.0,country:'South Africa'},MXN:{localPrice:62,country:'Mexico'},
+  TRY:{localPrice:95,country:'Turkey'}
+};
+const PAYMENT_SHARE = [
+  {code:'USD',share:47.3,color:'#4CAF50'},{code:'EUR',share:22.6,color:'#1565C0'},
+  {code:'GBP',share:7.1,color:'#6A1B9A'},{code:'JPY',share:3.9,color:'#F57F17'},
+  {code:'CNY',share:3.7,color:'#C62828'},{code:'CAD',share:2.6,color:'#E65100'},
+  {code:'AUD',share:1.9,color:'#2E7D32'},{code:'CHF',share:1.5,color:'#4E342E'},
+  {code:'HKD',share:1.3,color:'#006064'},{code:'SGD',share:1.1,color:'#827717'},
+  {code:'KRW',share:0.9,color:'#283593'},{code:'INR',share:0.7,color:'#AD1457'},
+  {code:'THB',share:0.6,color:'#558B2F'},{code:'NZD',share:0.4,color:'#00838F'},
+  {code:'RUB',share:0.3,color:'#546E7A'},{code:'MXN',share:0.3,color:'#BF360C'},
+  {code:'ZAR',share:0.2,color:'#33691E'},{code:'TRY',share:0.2,color:'#6A1B9A'},
+  {code:'BRL',share:0.2,color:'#E65100'},
+];
+
+// ===== STATE =====
+let state = {
+  lang: localStorage.getItem('lang')||'en',
+  theme: localStorage.getItem('theme')||(window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'),
+  rates: null, ratesDate: null,
+  chartTrend:null, chartPPP:null, chartPay:null,
+};
+
+// ===== I18N =====
+function t(k){return L[state.lang]?.[k]||L.en[k]||k}
+function currencyName(code,lang){return L[lang]?.['currency.'+code]||L.en['currency.'+code]||code}
+function parseAmount(n){const v=parseFloat(n);return isNaN(v)||v<=0?null:v}
+
+function applyI18n(){
+  document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>el.placeholder=t(el.dataset.i18nPlaceholder));
+  document.querySelectorAll('select option').forEach(opt=>{const v=opt.value;if(v&&CURRENCY_CODES.includes(v))opt.textContent=v+' – '+currencyName(v,state.lang)});
+  document.querySelectorAll('.time-btn span[data-i18n]').forEach(sp=>sp.textContent=t(sp.dataset.i18n));
+}
+
+// ===== DOM REFS =====
+let $=id=>document.getElementById(id);
+const ci=$("conv-input"),cb=$("conv-btn"),cs=$("conv-status"),cw=$("conv-results-wrap"),ct=$("conv-tbody");
+const tf=$("trend-from"),tt=$("trend-to"),tp=$("trend-periods"),tc=$("trend-chart"),ts=$("trend-status");
+const pc=$("ppp-currency"),pa=$("ppp-amount"),pb=$("ppp-btn"),pch=$("ppp-chart");
+const pych=$("pay-chart");
+const ls=$("lang-select"),tbtn=$("theme-btn");
+// ===== NET =====
+// Using @fawazahmed0/currency-api via jsDelivr CDN (CORS-friendly)
+const API_CDN='https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies';
+
+let cache={key:'',time:0,data:null};
+
+async function fetchLive(from,retries=2){
+  if(from==='')throw new Error('no currency');
+  if(cache.key===from&&Date.now()-cache.time<3e5)return cache.data;
+  const code=from.toLowerCase();
+  const url=API_CDN+'/'+code+'.json';
+  for(let i=0;i<retries;i++){
+    try{
+      const ac=new AbortController();
+      const id=setTimeout(()=>ac.abort(),8000);
+      const r=await fetch(url,{signal:ac.signal});
+      clearTimeout(id);
+      if(!r.ok)throw new Error(String(r.status));
+      const d=await r.json();
+      const baseRates=d[code];
+      if(!baseRates)throw new Error('no rates for '+from);
+      const rates={};
+      Object.keys(baseRates).forEach(k=>{rates[k.toUpperCase()]=baseRates[k]});
+      rates[from]=1;
+      const result={rates,date:d.date,_base:from,_date:d.date};
+      cache={key:from,time:Date.now(),data:result};
+      return result;
+    }catch(e){if(i<retries-1)await new Promise(r=>setTimeout(r,800));else{cache={key:'',time:0,data:null};throw e;}}
+  }
+}
+
+async function fetchHist(from,to,start,end,retries=2){
+  // Try CDN API for a few sample dates; fall back to genRefTrend
+  const startDate=new Date(start),endDate=new Date(end);
+  const totalDays=Math.round((endDate-startDate)/864e5);
+  if(totalDays<2)throw new Error('too few days');
+  // Fetch first, middle, and last days for realistic endpoints + a few in between
+  const samples=[0,Math.floor(totalDays/4),Math.floor(totalDays/2),Math.floor(3*totalDays/4),totalDays];
+  const histCache={};
+  for(const offset of samples){
+    const dt=new Date(startDate);dt.setDate(dt.getDate()+offset);
+    const ds=dt.toISOString().slice(0,10);
+    const url='https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@'+ds+'/v1/currencies/'+from.toLowerCase()+'.json';
+    try{
+      const ac=new AbortController();const id=setTimeout(()=>ac.abort(),5000);
+      const r=await fetch(url,{signal:ac.signal});clearTimeout(id);
+      if(!r.ok)continue;
+      const d=await r.json();
+      const baseRates=d[from.toLowerCase()];
+      if(baseRates&&baseRates[to.toLowerCase()]!==undefined)histCache[ds]=baseRates[to.toLowerCase()];
+    }catch(e){/* skip failed samples */}
+  }
+  if(Object.keys(histCache).length<2)throw new Error('not enough historical data');
+  // Fill gaps with interpolation and return in expected format
+  const allDates=[];const dt=new Date(startDate);
+  // Generate all dates in range
+  for(let d=new Date(startDate);d<=endDate;d.setDate(d.getDate()+1))allDates.push(new Date(d));
+  // Get known values
+  const resultRates={};
+  allDates.forEach(d=>{
+    const ds=d.toISOString().slice(0,10);
+    if(histCache[ds]!==undefined)resultRates[ds]={[to]:histCache[ds]};
+    else{
+      // Interpolate from nearest samples
+      const sortedSamples=Object.keys(histCache).sort();
+      const before=sortedSamples.filter(x=>x<ds).pop();
+      const after=sortedSamples.filter(x=>x>ds)[0];
+      if(before&&after){
+        const t=(new Date(ds)-new Date(before))/(new Date(after)-new Date(before));
+        const v=histCache[before]+t*(histCache[after]-histCache[before]);
+        resultRates[ds]={[to]:v};
+      }else if(before)resultRates[ds]={[to]:histCache[before]};
+      else if(after)resultRates[ds]={[to]:histCache[after]};
+    }
+  });
+  return {rates:resultRates,base:from,amount:1,start_date:start,end_date:end};
+}
+
+
+// ===== PARSER =====
+function parseCurrencyInput(text){
+  let s=(text||'').trim().replace(/,/g,'');
+  let m=s.match(/^([\d.]+)\s*(.+)$/);
+  if(m){const a=parseAmount(m[1]);if(a){const c=resolve(m[2].trim());if(c)return{amount:a,from:c}}}
+  m=s.match(/^(.+?)\s*([\d.]+)$/);
+  if(m){const a=parseAmount(m[2]);if(a){const c=resolve(m[1].trim());if(c)return{amount:a,from:c}}}
+  m=s.match(/^([¥€£$₩₽฿₺₹])\s*([\d.]+)$/);
+  if(m){const a=parseAmount(m[2]);if(a){const mp={'¥':'CNY','€':'EUR','£':'GBP','$':'USD','₩':'KRW','₽':'RUB','฿':'THB','₺':'TRY','₹':'INR'};return{amount:a,from:mp[m[1]]}}}
+  return null;
+}
+function resolve(t){
+  const low=t.toLowerCase();
+  if(CURRENCY_CODES.includes(t.toUpperCase()))return t.toUpperCase();
+  if(CURRENCY_ALIASES[low])return CURRENCY_ALIASES[low];
+  if(CURRENCY_ALIASES[t])return CURRENCY_ALIASES[t];
+  for(const[n,c]of Object.entries(CURRENCY_ALIASES))if(t.includes(n))return c;
+  for(const[c,n]of Object.entries(CURRENCY_NAMES.zh))if(t.includes(n)||n.includes(t))return c;
+  return null;
+}
+
+async function doConv(amount,from){
+  cs.innerHTML='<div class="status-msg loading">'+t('status.loading')+'</div>';cw.style.display='none';
+  try{
+    const d=await fetchLive(from);state.rates=d.rates;state.ratesDate=d._date;
+    renderTable(amount,from,d.rates);cs.innerHTML='';
+  }catch(e){
+    const fb=getRefRates(from);state.rates=fb;state.ratesDate='reference';
+    renderTable(amount,from,fb);
+    cs.innerHTML='<div class="status-msg" style="background:rgba(245,158,11,0.08);color:var(--accent);border:1px solid rgba(245,158,11,0.2)">'+t('status.fallback')+'</div>';
+  }
+}
+
+function renderTable(amount,from,rates){
+  const rows=[];let order=0;
+  CURRENCY_CODES.forEach(code=>{
+    if(code===from)return;
+    rows.push({code,convAmount:amount*rates[code],rate:rates[code]});
+  });
+  rows.sort((a,b)=>b.convAmount-a.convAmount);
+  ct.innerHTML='';
+  rows.forEach((r,i)=>{
+    const tr=document.createElement('tr');
+    const m=CURRENCY_META[r.code],nm=currencyName(r.code,state.lang);
+    tr.innerHTML='<td class="rank">'+(i+1)+'</td><td>'+m.flag+' '+nm+'</td><td class="code">'+r.code+'</td><td class="amt" style="text-align:right">'+fmt(r.convAmount)+'</td>';
+    tr.style.cursor='pointer';
+    tr.addEventListener('click',()=>{
+      const na=r.convAmount,fb=getRefRates(r.code);
+      state.rates=fb;ci.value=r.code+' '+fmtIn(na);
+      renderTable(na,r.code,fb);
+    });
+    ct.appendChild(tr);
+  });
+  cw.style.display='block';
+}
+function fmt(v){if(v>=1e3)return v.toLocaleString('en',{minFrac:2,maxFrac:2});if(v>=1)return v.toFixed(2);if(v>=.01)return v.toFixed(4);return v.toFixed(6)}
+function fmtIn(v){if(v>=1)return v.toFixed(2);if(v>=.01)return v.toFixed(4);return v.toFixed(6)}
+
+// ===== TREND CHART =====
+async function updateTrend(){
+  const from=tf.value,to=tt.value,days=state.trendPeriod||30;
+  if(from===to){ts.innerHTML='<div class="status-msg error" style="margin:8px 0 0">Select different currencies</div>';if(state.chartTrend){state.chartTrend.destroy();state.chartTrend=null}return}
+  ts.innerHTML='<div class="status-msg loading">'+t('status.loading')+'</div>';
+  try{
+    const end=new Date(),start=new Date(end);start.setDate(start.getDate()-days);
+    const f=d=>d.toISOString().slice(0,10);
+    let data;
+    try{data=await fetchHist(from,to,f(start),f(end))}catch(e){data=genRefTrend(from,to,f(start),f(end))}
+    if(!data||!data.rates){ts.innerHTML='<div class="status-msg error">'+t('status.error')+'</div>';return}
+    const dates=Object.keys(data.rates).sort(),values=dates.map(d=>data.rates[d][to]);
+    const dark=state.theme==='dark',gc=dark?'rgba(255,255,255,0.07)':'rgba(0,0,0,0.07)',txc=dark?'#a0a3b5':'#555770';
+    if(state.chartTrend)state.chartTrend.destroy();
+    state.chartTrend=new Chart(tc.getContext('2d'),{
+      type:'line',
+      data:{labels:dates,datasets:[{label:from+'/'+to,data:values,borderColor:'#2563eb',backgroundColor:'rgba(37,99,235,0.08)',borderWidth:2,pointRadius:0,pointHitRadius:10,fill:true,tension:.3}]},
+      options:{
+        responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{display:false},tooltip:{backgroundColor:dark?'#1a1b26':'#fff',titleColor:txc,bodyColor:dark?'#e1e4eb':'#1a1a2e',borderColor:gc,borderWidth:1,cornerRadius:6,padding:10,callbacks:{label:ctx=>'1 '+from+' = '+ctx.parsed.y.toFixed(6)+' '+to}}},
+        scales:{x:{grid:{color:gc},ticks:{color:txc,maxTicksLimit:10,font:{size:10}}},y:{grid:{color:gc},ticks:{color:txc,font:{size:10}}}},
+        interaction:{intersect:false,mode:'index'}
+      }
+    });
+    ts.innerHTML='';
+    if(data.offline)ts.innerHTML='<div class="status-msg" style="background:rgba(245,158,11,0.08);color:var(--accent);border:1px solid rgba(245,158,11,0.2);margin-top:8px">'+t('status.fallback_trend')+'</div>';
+  }catch(e){if(!ts.textContent)ts.innerHTML='<div class="status-msg" style="background:rgba(245,158,11,0.08);color:var(--accent);border:1px solid rgba(245,158,11,0.2);margin-top:8px">'+t('status.fallback_trend')+'</div>'}
+}
+
+// ===== PPP CHART =====
+async function updatePPP(){
+  const base=pc.value,amt=parseFloat(pa.value)||100;
+  const dark=state.theme==='dark',txc=dark?'#a0a3b5':'#555770';
+  let rates;
+  if(state.rates)rates=state.rates;
+  else try{const d=await fetchLive(base);rates=d.rates}catch(e){rates=getRefRates(base)}
+  const items=[];
+  CURRENCY_CODES.forEach(code=>{
+    if(code===base||!BIG_MAC_DATA[code])return;
+    let rate=rates[code]/rates[base];
+    if(!rate||rate<=0)return;
+    const pu=BIG_MAC_DATA[code].localPrice/rate,bm=amt/pu;
+    items.push({code,bm,pu,lc:BIG_MAC_DATA[code].localPrice,ct:BIG_MAC_DATA[code].country});
+  });
+  items.sort((a,b)=>b.bm-a.bm);
+  if(state.chartPPP)state.chartPPP.destroy();
+  const pal=['#2563eb','#10b981','#f59e0b','#ef4444','#8b5cf6','#ec4899','#14b8a6','#f97316','#06b6d4','#84cc16','#a855f7','#22c55e','#eab308','#f43f5e','#64748b','#d946ef','#0ea5e9','#fb923c','#38bdf8'];
+  state.chartPPP=new Chart(pch.getContext('2d'),{
+    type:'bar',
+    data:{labels:items.map(i=>CURRENCY_META[i.code].flag+' '+currencyName(i.code,state.lang)),datasets:[{label:t('ppp.axis_label').replace('{amount}',amt).replace('{currency}',base),data:items.map(i=>i.bm),backgroundColor:pal.slice(0,items.length),borderRadius:3,barThickness:14}]},
+    options:{
+      responsive:true,maintainAspectRatio:false,indexAxis:'y',
+      plugins:{legend:{display:false},tooltip:{backgroundColor:dark?'#1a1b26':'#fff',titleColor:txc,bodyColor:dark?'#e1e4eb':'#1a1a2e',borderColor:dark?'rgba(255,255,255,0.07)':'rgba(0,0,0,0.07)',borderWidth:1,cornerRadius:6,padding:10,callbacks:{label:ctx=>{const it=items[ctx.dataIndex];return it.bm.toFixed(1)+' Big Macs (local: '+it.lc.toFixed(2)+', ~'+base+' '+it.pu.toFixed(2)+')'}}}},
+      scales:{x:{grid:{color:dark?'rgba(255,255,255,0.07)':'rgba(0,0,0,0.07)'},ticks:{color:txc,font:{size:10}},title:{display:true,text:t('ppp.axis_label').replace('{amount}',amt).replace('{currency}',base),color:txc,font:{size:10}}},y:{grid:{display:false},ticks:{color:txc,font:{size:10}}}}
+    }
+  });
+}
+
+// ===== PAYMENT CHART =====
+function updatePay(){
+  const s=[...PAYMENT_SHARE].sort((a,b)=>b.share-a.share);
+  const dark=state.theme==='dark',txc=dark?'#a0a3b5':'#555770';
+  if(state.chartPay)state.chartPay.destroy();
+  state.chartPay=new Chart(pych.getContext('2d'),{
+    type:'bar',
+    data:{labels:s.map(i=>CURRENCY_META[i.code].flag+' '+i.code+' ('+i.share.toFixed(1)+'%)'),
+          datasets:[{label:t('pay.axis_label'),data:s.map(i=>i.share),backgroundColor:s.map(i=>i.color),borderRadius:3,barThickness:16}]},
+    options:{
+      responsive:true,maintainAspectRatio:false,indexAxis:'y',
+      plugins:{legend:{display:false},tooltip:{backgroundColor:dark?'#1a1b26':'#fff',titleColor:txc,bodyColor:dark?'#e1e4eb':'#1a1a2e',borderColor:dark?'rgba(255,255,255,0.07)':'rgba(0,0,0,0.07)',borderWidth:1,cornerRadius:6,padding:10,callbacks:{label:ctx=>ctx.parsed.x.toFixed(1)+'%'}}},
+      scales:{x:{grid:{color:dark?'rgba(255,255,255,0.07)':'rgba(0,0,0,0.07)'},ticks:{color:txc,font:{size:10}},title:{display:true,text:t('pay.axis_label'),color:txc,font:{size:10}},max:60},
+              y:{grid:{display:false},ticks:{color:txc,font:{size:10}}}}
+    }
+  });
+}
+
+// ===== THEME =====
+function setTheme(t){
+  state.theme=t;document.documentElement.dataset.theme=t;localStorage.setItem('theme',t);
+  tbtn.innerHTML=t==='dark'?'<i data-lucide="sun"></i>':'<i data-lucide="moon"></i>';
+  try{lucide.createIcons()}catch(e){}
+  setTimeout(()=>{updatePay();if(state.chartTrend)updateTrend();if(state.chartPPP)updatePPP()},50);
+}
+
+// ===== INIT =====
+function init(){
+  setTheme(state.theme);tbtn.addEventListener('click',()=>setTheme(state.theme==='dark'?'light':'dark'));
+  ls.value=state.lang;
+  ls.addEventListener('change',()=>{
+    state.lang=ls.value;localStorage.setItem('lang',state.lang);applyI18n();
+    setTimeout(()=>{
+      if(cw.style.display!=='none'&&state.rates){const p=parseCurrencyInput(ci.value);if(p)renderTable(p.amount,p.from,state.rates)}
+      updatePay();
+    },50);
+  });
+  cb.addEventListener('click',()=>{
+    const p=parseCurrencyInput(ci.value);
+    if(!p){cs.innerHTML='<div class="status-msg error">'+t('status.parse_error')+'</div>';cw.style.display='none';return}
+    doConv(p.amount,p.from);
+  });
+  ci.addEventListener('keydown',e=>{if(e.key==='Enter')cb.click()});
+  tf.addEventListener('change',updateTrend);tt.addEventListener('change',updateTrend);
+  tp.addEventListener('click',e=>{const b=e.target.closest('.time-btn');if(!b)return;tp.querySelectorAll('.time-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');state.trendPeriod=+b.dataset.days;updateTrend()});
+  pb.addEventListener('click',updatePPP);pa.addEventListener('keydown',e=>{if(e.key==='Enter')pb.click()});pc.addEventListener('change',updatePPP);
+  applyI18n();
+  
+  // Load data — always start with reference rates for immediate display
+  ci.value='100 USD';
+  const fb=getRefRates('USD');state.rates=fb;
+  renderTable(100,'USD',fb);updatePay();
+  cs.innerHTML='<div class="status-msg loading">'+t('status.loading')+'</div>';
+  
+  // Try API in background and upgrade
+  (async()=>{
+    try{
+      const d=await fetchLive('USD',1);state.rates=d.rates;state.ratesDate=d._date;
+      renderTable(100,'USD',d.rates);cs.innerHTML='';
+      }catch(e){cs.innerHTML='<div class="status-msg" style="background:rgba(245,158,11,0.08);color:var(--accent);border:1px solid rgba(245,158,11,0.2)">'+t('status.fallback')+'</div>'}
+    updateTrend();updatePPP();
+  })();
+}
+document.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>
